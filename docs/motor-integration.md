@@ -50,6 +50,16 @@ native interfaces and effective environment. Familiar ports and component names
 are hints to verify. Basic checks remain separate from functional, performance,
 accuracy and reliability claims.
 
+## Automatic recipes and feature composition
+
+motor-config-edit now discovers native Motor recipes first and falls back only
+to vLLM-Ascend model recipes. It converts supported literal arguments, records
+source hashes/revisions and composes independent feature mappings (MMC and
+prefix caching). Existing user configs can use compose without another search.
+No-match stops and notifies the user; no third-party recipe provider is consulted.
+See [recipe design and verification](motor-recipes.zh-CN.md) for the actual
+supported forms, staged MMC setup, real repository cases and remaining checks.
+
 ## Shared components and scope
 
 Remote work uses existing remote-dev commands, sessions and artifacts. The

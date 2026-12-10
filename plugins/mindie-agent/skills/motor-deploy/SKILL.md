@@ -46,6 +46,12 @@ or rebuild. Copy source only when requested/necessary for the chosen change;
 inspect dirty files, destination ownership and overwrite scope first. A build
 alone does not authorize package installation or a service restart.
 
+For automatically selected recipes, honor motor-config-edit's two-repository
+limit and its no-match/needs-review outcomes; do not invent a third-party fallback.
+Consume recipe-report feature setup files and resolve pending setup through the
+current native path before dry-run/deploy. Staged MMC files are not automatically
+read by Motor and must not be copied over shared templates without authorization.
+
 Review the concrete target, config diff, expected workload changes and validation
 scope before mutation. Do not invent another deployer, workflow gate or config
 schema. Use native user_config.json/env.json and current supported tooling.

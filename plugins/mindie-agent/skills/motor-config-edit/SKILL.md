@@ -1,39 +1,70 @@
 ---
 name: motor-config-edit
-description: "Create or revise Motor native deployment configuration from model, topology and feature intent. Use for Motor 配置生成、配置修改、P/D 放置、特性开关; derive fields from the selected version."
+description: "Find Motor model recipes, fall back to vLLM-Ascend recipes and convert supported arguments into native Motor config; compose requested features such as MMC pooling. Use for Motor 典配、配置生成、配置修改、特性开关. No third-party recipe fallback."
 ---
 
-# Motor native configuration
+# Motor native configuration and composable features
 
 Read [target and transport](../motor-deploy/references/target-and-transport.md)
-for remote work and [Motor knowledge](../motor-knowledge/SKILL.md) when prior
-experience or a verified reusable result is relevant. Use current source and
-live evidence to check applicability; knowledge failure does not block other work.
+for remote work. No local motor-workspace checkout is required. Existing user-
+selected config remains authoritative input; use helper compose for feature-only
+changes and never silently replace it by search.
 
-Resolve requested model/backend, hardware, topology, placement, package mode and
-features from the goal and existing config. Read the selected revision's native
-configuration reference, examples/features/config_sample.json, relevant engine
-template and config-loading/validation code. Paths are relative to the selected
-Motor source, local or remote, not to a required workspace layout.
+## Resolve the base recipe
 
-A known feature mapping is a shortcut, not an allowed-feature list. For an
-unlisted feature inspect its actual dataclass/schema, loading path and callers;
-record unsupported/unknown capability rather than inventing a field. Check
-version-specific aliases/defaults and active role sections. Do not impose a
-P/D-only schema on unified, multimodal or a different supported topology.
+From the goal and read-only target facts identify exact model/weight variant,
+hardware, engine version, topology and requested features. Find the selected
+Motor and vLLM-Ascend source snapshots through explicit paths or existing config.
+Prefer the target revision over an unrelated latest checkout. Missing access or
+an unfamiliar source layout is not proof that a repository has no recipe.
 
-Start from a suitable native template or the user's existing directory. Write
-a complete task-owned user_config.json/env.json copy, preserving the original
-unless editing in place was explicitly requested. Set only goal-relevant values;
-retain established values and defaults. Infer facts from current evidence before
-asking for missing image/model/hardware/namespace choices.
+For automatic model config preparation read [recipe workflow](references/recipe-workflow.md)
+and use the bundled `scripts/recipes.py` discovery/preparation helper. It reads
+repositories as data and never runs tutorial shell commands or deploys services.
 
-Check types/ranges, model names, role compatibility, TP/DP/EP and device demand,
-mounts, ports and placement against the selected implementation. A path written
-in JSON is not proof it exists in every Pod. Report source-backed field diffs
-and what remains unverified. Config generation does not apply to the cluster.
+1. Search Motor native model recipes first, matching identity, hardware and
+   topology. Inspect quantization, context budget, parallel layout and revisions.
+2. If no compatible Motor recipe exists, inspect vLLM-Ascend model tutorial
+   candidates. Convert supported literal engine flags using the helper. Never
+   silently drop unknown flags or map an ordinary single-serve launch into P/D.
+3. If neither source has a usable recipe, report the searched scope and missing
+   match to the user and stop automatic config generation. Do not use Hugging
+   Face, ModelScope, another website, a vaguely similar model or model guesses
+   as another fallback. A found but ambiguous/incompatible recipe is needs_review,
+   not not_found. Continue only with an explicit user-supplied base or resolved
+   evidence from these same sources.
 
-When deploy/config-validation is requested, hand the directory and unresolved
-checks back to [motor-deploy](../motor-deploy/SKILL.md) for native dry-run.
-Do not create a second config format or silently update public skill references
-with private environment details discovered during ordinary use.
+## Compose requested features
+
+Load [feature modules](references/feature-modules.md). Translate natural-language
+intent to installed feature aliases and explicit options; e.g. “带 MMC 池化”
+selects `mmc` on a supported native P/D base. Resolve capacity/protocol choices
+from actual target evidence before asking. Registry entries define fields,
+prerequisites, conflicts and source evidence; no universal all-feature checklist.
+
+The helper supports independent enable/disable requests and preserves the base
+and source repositories. Unknown features require source-backed mapping work or
+a concrete limitation report, not guessed fields. A mapped feature can still
+be incompatible with this model/topology/hardware or installed runtime.
+
+MMC produces connector/backend config and, with explicit capacity/protocol,
+staged conf files plus native destinations. Before deployment, consume those
+setup files through a task-owned native deployer copy or another current native
+supported config path. Never assume the generated mmc/ directory is read by
+Motor. Do not overwrite shared templates to make it work; unresolved setup blocks
+live deployment. Read the module's runtime checks: config is not a pool hit.
+
+## Validate and hand off
+
+Read the selected native config reference, templates and loading/validation
+code for fields that need interpretation. Produce complete user_config.json/
+env.json in a new task-owned directory, source revisions/hashes, field diffs,
+conversion exclusions, feature setup steps and pending checks. Preserve original
+files and existing outputs. Verify mounts, model variant, ports, resource demand,
+roles and versions; the helper's candidate_generated is not native validation.
+
+For deploy/config-validation return to [motor-deploy](../motor-deploy/SKILL.md)
+for feature setup, native dry-run and selected live assertions. Do not invent a
+second deployment backend or business config schema. Use
+[Motor knowledge](../motor-knowledge/SKILL.md) for conditions-checked experience
+and selected verified findings; a prior card cannot bypass the two-source limit.
