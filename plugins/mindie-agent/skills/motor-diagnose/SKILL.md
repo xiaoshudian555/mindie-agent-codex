@@ -45,3 +45,12 @@ chronological evidence with source commands, ruled-out alternatives, missing
 facts, and the smallest next check. Use `unknown` if evidence cannot distinguish
 hypotheses. Suggest a mutation only as a separate action needing authorization;
 do not mistake a missing package/runtime for permission to install or repair it.
+
+## Private Motor knowledge
+
+For relevant prior experience, use [Motor private knowledge](../motor-knowledge/SKILL.md)
+with `domain: motor`. Verify retrieved conditions against current evidence.
+After a verified reusable milestone, follow its selected-evidence write workflow
+and report local vs private-PR status separately. Knowledge failure does not
+prevent live evidence collection. Do not bulk-import transcripts or publish
+upstream as a side effect of this workflow.

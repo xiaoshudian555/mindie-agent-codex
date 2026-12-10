@@ -116,3 +116,31 @@ A real user-selected host was queried via the installed MCP for npu-smi and
 node/Pod JSON. Other inaccessible endpoints remain unknown; the scan stopped
 rather than call inaccessible machines idle. Raw host/card results stay in
 local verification artifacts. This does not validate deployment or inference.
+
+
+## Private Motor knowledge
+
+`$mindie-agent:motor-knowledge` retrieves the separately registered `motor`
+domain and distills selected verified evidence to the user's private repository.
+The repository and scoped consent are user configuration, not plugin assets.
+The existing knowledge engine owns redaction, validation, outbox and publication.
+The Motor bridge under `skills/motor-knowledge/scripts/knowledge.py` supplies
+the actual cwd and host-exported chat identity to the shared dispatcher when
+the MCP path lacks the cwd needed for scoped writes. It requires foreground
+proposals, verifies the live private target before writes, enforces project
+scope and preserves uncertain outcomes without replay. No additional Agent runs.
+
+A real selected-evidence proposal was published by the existing outbox to an
+internal private PR, reviewed and merged for acceptance, synchronized through
+the installed knowledge MCP and retrieved. A fresh reader with no local
+candidates independently fetched the same private Git source and matched the
+unit. Repository tests after this change: 28 passed, 2 skipped. These results
+validate the tested private knowledge flow, not a complete new-chat model turn
+or all native hooks on the older host CLI described above.
+
+Future contributions open internal PRs in the configured private repository;
+no upstream PR is implied. Raw Stop transcript capture remains disabled, global
+public-domain contribution consent is unchanged, and historical transcript
+import is a separate explicit task. Existing records can be candidate sources,
+but platform adapters, compression handling, deduplication and evidence checks
+are needed before any large import.

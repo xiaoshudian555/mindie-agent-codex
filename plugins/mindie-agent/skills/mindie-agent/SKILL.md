@@ -39,3 +39,11 @@ description: "Ascend NPU, vLLM-Ascend, xLLM, MindIE-SD, Motor deployment/diagnos
 - Generic startup, Docker/RBG tasks and code-only questions do not imply Motor-native deployment.
 - These Motor skills use shared remote-dev and explicit target/context, preserving the user's authorization. For Motor operations, report a missing remote tool instead of silently switching to raw SSH or replaying uncertain writes.
 - Kubernetes/MindCluster owns deployed device placement; the Agent coordinator does not replace that scheduler or the Motor Coordinator.
+
+## Motor private knowledge routing
+
+For Motor knowledge retrieval and selected verified experience, use
+[Motor private knowledge](../motor-knowledge/SKILL.md), explicitly selecting the
+registered `motor` domain. Keep that domain's private consent and contribution
+target separate from public domains. An internal private PR does not authorize
+an upstream PR or historical transcript import.

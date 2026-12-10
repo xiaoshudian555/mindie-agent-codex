@@ -1,0 +1,5 @@
+interface:
+  display_name: "Motor 私有知识库"
+  short_description: "检索 Motor 私有经验，将已验证的部署排障结论沉淀到个人私仓"
+policy:
+  allow_implicit_invocation: true

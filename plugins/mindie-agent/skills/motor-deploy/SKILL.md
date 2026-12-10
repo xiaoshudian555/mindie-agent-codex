@@ -59,3 +59,12 @@ exact commands, session handles, exit status, observed resources, validation
 results and evidence references. Distinguish `PASS`, `FAIL`, `BLOCKED`, `NOT RUN`
 and unresolved external effects. A successful deploy command alone is not
 proof of readiness or inference.
+
+## Private Motor knowledge
+
+For relevant prior experience, use [Motor private knowledge](../motor-knowledge/SKILL.md)
+with `domain: motor`. Verify retrieved conditions against current evidence.
+After a verified reusable milestone, follow its selected-evidence write workflow
+and report local vs private-PR status separately. Knowledge failure does not
+prevent live evidence collection. Do not bulk-import transcripts or publish
+upstream as a side effect of this workflow.

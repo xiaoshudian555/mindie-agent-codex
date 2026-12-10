@@ -65,3 +65,12 @@ and the exact missing ownership/capacity facts. Never stop someone else's job,
 delete Pods, drain nodes, install drivers/keys, reserve resources, start services
 or modify deployment config as part of inventory. The user coordinates allocation
 before a separately authorized deployment.
+
+## Private Motor knowledge
+
+For relevant prior experience, use [Motor private knowledge](../motor-knowledge/SKILL.md)
+with `domain: motor`. Verify retrieved conditions against current evidence.
+After a verified reusable milestone, follow its selected-evidence write workflow
+and report local vs private-PR status separately. Knowledge failure does not
+prevent live evidence collection. Do not bulk-import transcripts or publish
+upstream as a side effect of this workflow.

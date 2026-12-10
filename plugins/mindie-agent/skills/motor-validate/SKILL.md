@@ -62,3 +62,12 @@ separately as `PASS`, `FAIL`, `BLOCKED` or `NOT RUN`, with commands, response
 and task/artifact references. Mark inference NOT RUN for connection/readiness-only
 requests. This proves only the selected basic assertions, never model accuracy,
 performance, prefix-cache behavior, RAS or full Motor acceptance.
+
+## Private Motor knowledge
+
+For relevant prior experience, use [Motor private knowledge](../motor-knowledge/SKILL.md)
+with `domain: motor`. Verify retrieved conditions against current evidence.
+After a verified reusable milestone, follow its selected-evidence write workflow
+and report local vs private-PR status separately. Knowledge failure does not
+prevent live evidence collection. Do not bulk-import transcripts or publish
+upstream as a side effect of this workflow.
