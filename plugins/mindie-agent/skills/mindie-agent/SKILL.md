@@ -1,6 +1,6 @@
 ---
 name: mindie-agent
-description: "Ascend NPU, vLLM-Ascend, xLLM, MindIE-SD, Motor deployment/diagnosis/basic validation, AscendC, and Triton engineering workflow using out-of-the-box mindie-remote-dev (10-tool codex profile) and mindie-tools MCP servers, including L1-L4 graded knowledge and the read-only mindie_doctor health check."
+description: "Ascend NPU, vLLM-Ascend, xLLM, MindIE-SD, Motor deployment/diagnosis/basic validation/resource inventory, AscendC, and Triton engineering workflow using out-of-the-box mindie-remote-dev (10-tool codex profile) and mindie-tools MCP servers, including L1-L4 graded knowledge and the read-only mindie_doctor health check."
 ---
 
 # MindIE Agent (Ascend NPU Engineering Workflow)
@@ -30,6 +30,8 @@ description: "Ascend NPU, vLLM-Ascend, xLLM, MindIE-SD, Motor deployment/diagnos
 - Session, sharing, `mindie_doctor`, and SSH/NPU setup: [Capture & Operation Lifecycle](references/activation-lifecycle.md)
 
 ## 5. Motor serving workflows
+
+- Available hosts, idle NPUs or environment selection: load [motor-resources](../motor-resources/SKILL.md).
 
 - Motor-native deployment/preflight/status: load [motor-deploy](../motor-deploy/SKILL.md).
 - Motor startup/readiness/inference failure: load [motor-diagnose](../motor-diagnose/SKILL.md).

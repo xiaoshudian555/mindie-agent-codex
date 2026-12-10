@@ -1,6 +1,6 @@
 # Motor skills local integration
 
-This fork adds three Motor workflows to the existing MindIE Agent plugin.
+This fork adds four Motor workflows to the existing MindIE Agent plugin.
 It reuses the existing `mindie-remote-dev` Codex profile; it adds no MCP server,
 controller, dependency, lifecycle hook, automatic knowledge domain or evaluator.
 
@@ -31,6 +31,7 @@ This is an unpublished local development build retaining upstream runtime seed
 Codex advertises plugin skills with the `mindie-agent:` namespace. Use that
 qualified name to avoid selecting a same-named user/global Motor skill.
 
+- `$mindie-agent:motor-resources`: read-only host/NPU occupancy and K8s allocation inventory.
 - `$mindie-agent:motor-deploy`: preflight/status or an explicitly authorized native deployment.
 - `$mindie-agent:motor-diagnose`: read-only evidence collection and causal diagnosis.
 - `$mindie-agent:motor-validate`: connection-only, readiness-only, or basic inference checks.
@@ -100,3 +101,18 @@ Skill discovery, installation and direct installed-MCP checks above succeeded;
 that does not establish full host-hook compatibility or a new-chat model turn.
 Use a host within the declared compatibility range for full plugin acceptance.
 No host upgrade or automatic hook trust change was performed here.
+
+## Resource inventory
+
+Ask `$mindie-agent:motor-resources` to inspect explicit hosts or an existing
+private inventory. It queries npu-smi and selected-context Kubernetes nodes/Pods
+through shared remote-dev and reports candidate idle, occupied, unknown and not
+checked separately. It does not scan network ranges, acquire leases, clean up
+workloads, or deploy. Empty process tables and low utilization alone are not a
+resource reservation. Per-card runtime observations and K8s numeric headroom
+are separate assertions. No private inventory or credentials are bundled.
+
+A real user-selected host was queried via the installed MCP for npu-smi and
+node/Pod JSON. Other inaccessible endpoints remain unknown; the scan stopped
+rather than call inaccessible machines idle. Raw host/card results stay in
+local verification artifacts. This does not validate deployment or inference.
