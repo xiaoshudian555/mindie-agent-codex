@@ -7,7 +7,10 @@ description: "Validate a live Motor service's Coordinator readiness and basic re
 
 Read [target and transport](../motor-deploy/references/target-and-transport.md).
 Resolve selected context/namespace, served model, Coordinator Services and
-current endpoints from native config and live resources. Distinguish connection
+current endpoints from native config and live resources. Read current API/service
+configuration for actual ports and protocol: 1026 management and 1025 inference
+below are familiar defaults, not forced overrides of a verified target setup.
+Distinguish connection
 validation, readiness-only and readiness-plus-inference scope. A request only
 for remote read-only connectivity does not authorize inference load.
 
@@ -20,8 +23,9 @@ connection/access observations; do not claim readiness or inference PASS.
 
 ## Coordinator readiness
 
-Discover the actual management Service and ready endpoints. Query management
-port 1026 `GET /readiness`. Pod Ready, TCP connectivity, `/health`, `/startup`,
+Discover the actual management Service and ready endpoints. Query its configured management
+port (commonly 1026) `GET /readiness` after confirming this version's contract.
+Pod Ready, TCP connectivity, `/health`, `/startup`,
 `/liveness` or `/v1/models` cannot replace this assertion.
 
 Poll with a bounded wait (default interval 15 seconds, maximum 600 seconds).
@@ -32,15 +36,16 @@ A selected timeout overrides the default; do not silently extend it.
 
 If direct reachability is unavailable, start a temporary `kubectl --context
 <ctx> -n <ns> port-forward service/<management-service> <free-local-port>:1026`
-on the remote host using remote_exec_command. Confirm that the listener belongs
+on the remote host using remote_exec_command; substitute the verified target
+management port when it differs from the default. Confirm that the listener belongs
 to this session before querying it. Stop only that session in a finally-style
 cleanup on success, failure or cancellation. Do not change a Service or expose
 a new NodePort to make validation work.
 
 ## Basic inference (only when requested/authorized)
 
-After readiness passes, discover the separate inference Service on port 1025.
-Use its reachable address or a separate tracked temporary port-forward. Never
+After readiness passes, discover the separate inference endpoint and configured port (commonly 1025).
+Use its reachable address or a separate tracked temporary port-forward using the discovered port. Never
 POST inference to the management port. Confirm actual served model name and
 supported API from native config/version. For the supported completions API,
 send one controlled POST `/v1/completions` with `model`, a short `prompt`, small
@@ -53,7 +58,17 @@ user-provided protocol if different; do not guess endpoint support.
 Read authentication from an existing secret reference/environment without
 printing or persisting credentials. Missing auth blocks the request; it does
 not authorize changing server security. Stop all owned port-forwards afterwards.
-A failed assertion routes to [Motor diagnosis](../motor-diagnose/SKILL.md); it authorizes no redeploy/repair.
+A failed assertion routes to [Motor diagnosis](../motor-diagnose/SKILL.md). Failure
+itself grants no repair permission; retain repair scope already explicitly granted.
+
+## Feature checks and partial state
+
+For streaming, metrics/traces, auth or another selected feature, use
+[motor-functional](../motor-functional/SKILL.md) with the current implementation's
+assertions. Basic validation is not an exhaustive feature catalog. An unready
+service can still be diagnosed; do not force inference solely to finish a table.
+Carry the scope from an authorized deploy/repair task instead of asking again
+for checks already included in that task. Connection-only remains connection-only.
 
 ## Results
 

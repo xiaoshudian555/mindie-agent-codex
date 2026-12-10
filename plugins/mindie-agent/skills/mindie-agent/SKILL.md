@@ -1,23 +1,23 @@
 ---
 name: mindie-agent
-description: "Ascend NPU, vLLM-Ascend, xLLM, MindIE-SD, Motor deployment/diagnosis/basic validation/resource inventory, AscendC, and Triton engineering workflow using out-of-the-box mindie-remote-dev (10-tool codex profile) and mindie-tools MCP servers, including L1-L4 graded knowledge and the read-only mindie_doctor health check."
+description: "Ascend NPU, vLLM-Ascend, xLLM, MindIE-SD, Motor deployment, diagnosis, configuration, build, validation and evaluation, AscendC, and Triton engineering workflow using out-of-the-box mindie-remote-dev (10-tool codex profile) and mindie-tools MCP servers, including L1-L4 graded knowledge and the read-only mindie_doctor health check."
 ---
 
 # MindIE Agent (Ascend NPU Engineering Workflow)
 
 ## 1. Non-Blocking Task Continuity Rule
-- **MindIE tools are accelerators, never roadblocks.** `remote-dev`, `coordinator`, `knowledge`, and `mindie_doctor` are optional helpers; the task must continue even when one is unavailable.
-- If any tool fails, report the concrete error once and continue immediately through native `ssh`/`scp` or task-local scripts. Before repeating an uncertain remote write, reconcile its actual state first; never silently retry.
+- If a helper is unavailable, continue independent source, artifact or planning work; report the exact operations that remain blocked.
+- Prefer the advertised shared tools. Report failures and effects before using an explicitly authorized alternative transport; do not silently bypass a failed tool. Before repeating an uncertain remote write, reconcile its actual state first.
 - `mindie_doctor` is a read-only readiness check (runtime, config, consent, SSH/NPU probe). Treat its failure as a diagnostic fact, not as permission to stop the user's task.
 
 ## 2. Silent Default-On Tooling
 - `mindie-remote-dev` exposes the curated 10-tool Codex profile: `remote_exec_command`, `remote_write_stdin`, `remote_view_image`, `remote_apply_patch`, `remote_auth`, `remote_probe`, `remote_artifact_pull`, `remote_artifact_push`, `remote_job_status`, and `remote_job_stop`.
 - `mindie-tools` exposes `mindie_doctor`, `mindie_status`, `diagnostics_status`, `diagnostics_bundle`, `profiler`, `sim`, `coordinator`, `debugger`, `rsi_loop`, `experiment_ledger`, and the five `knowledge_*` tools.
 - Privacy modes are explicit: `contribute` (community PRs), `local-only` (local capture only, zero GitHub upload, no `gh` required), and `read-only` (no capture).
-- Physical NPU exclusivity: acquire a `coordinator` lease (or verify an existing reservation) before benchmarks, profiling, or workloads; check existing `execution_id` / `job_id` handles before resubmitting.
+- Verify resource ownership before new workloads/profiling. Use the existing scheduler allocation for K8s/MindCluster workloads and a coordinator lease or equivalent verified reservation for bare-metal work; do not double-lease scheduler-owned devices. Check existing execution/job handles before resubmitting.
 
 ## 3. Code-First Investigation & L1-L4 Knowledge Loop
-- Inspect target code and callers before querying knowledge; proceed directly when the root cause and fix are clear.
+- Start from available target evidence and consult knowledge when useful; verify relevant source/callers for code-level claims. Missing source is a stated limit, not a gate on reading logs or retrieving experience.
 - Two-step retrieval:
   1. `knowledge_query`: concise bilingual technical terms, optional `domain`, observed `conditions` (`token_budget` 8000 by default, up to 64000). Probe missing facts when `match_status == "condition_unknown"`.
   2. `knowledge_explain`: revision-bound `mindie://<domain>/units/<id>@<revision>` refs, observed `conditions`, visible `known_refs`, and `token_budget` (16000 by default).
@@ -29,16 +29,31 @@ description: "Ascend NPU, vLLM-Ascend, xLLM, MindIE-SD, Motor deployment/diagnos
 - Diagnostic isolation and scale-up verification (`W1-W7`): [Diagnostic Reasoning](references/diagnostic-reasoning.md)
 - Session, sharing, `mindie_doctor`, and SSH/NPU setup: [Capture & Operation Lifecycle](references/activation-lifecycle.md)
 
-## 5. Motor serving workflows
+## 5. Motor workflows
 
-- Available hosts, idle NPUs or environment selection: load [motor-resources](../motor-resources/SKILL.md).
+Use the selected skill without requiring a motor-workspace checkout. Load only
+what the goal needs and carry established authorization across subskills.
 
-- Motor-native deployment/preflight/status: load [motor-deploy](../motor-deploy/SKILL.md).
-- Motor startup/readiness/inference failure: load [motor-diagnose](../motor-diagnose/SKILL.md).
-- Motor connection, Coordinator readiness or basic inference checks: load [motor-validate](../motor-validate/SKILL.md).
-- Generic startup, Docker/RBG tasks and code-only questions do not imply Motor-native deployment.
-- These Motor skills use shared remote-dev and explicit target/context, preserving the user's authorization. For Motor operations, report a missing remote tool instead of silently switching to raw SSH or replaying uncertain writes.
-- Kubernetes/MindCluster owns deployed device placement; the Agent coordinator does not replace that scheduler or the Motor Coordinator.
+| User goal | Skill |
+| --- | --- |
+| Environment candidates and NPU occupancy | [motor-resources](../motor-resources/SKILL.md) |
+| Deploy or lifecycle goal, including missing preparation | [motor-deploy](../motor-deploy/SKILL.md) |
+| Investigate a live or offline failure/anomaly | [motor-diagnose](../motor-diagnose/SKILL.md) |
+| Native config authoring | [motor-config-edit](../motor-config-edit/SKILL.md) |
+| Build a package | [motor-build-wheel](../motor-build-wheel/SKILL.md) |
+| Connection/readiness/basic inference | [motor-validate](../motor-validate/SKILL.md) |
+| Selected feature behavior | [motor-functional](../motor-functional/SKILL.md) |
+| Generate controlled serving load | [motor-benchmark](../motor-benchmark/SKILL.md) |
+| Attribute performance | [motor-performance-analysis](../motor-performance-analysis/SKILL.md) |
+| Dataset/scoring-based accuracy | [motor-accuracy](../motor-accuracy/SKILL.md) |
+| Supported online topology change | [motor-scale](../motor-scale/SKILL.md) |
+| Authorized fault/recovery experiment | [motor-reliability](../motor-reliability/SKILL.md) |
+| Selected acceptance suite | [motor-smoke-suite](../motor-smoke-suite/SKILL.md) |
+
+Generic Docker/RBG work keeps its own workflow. K8s/MindCluster owns deployed
+device placement; Agent coordinator is not Motor Coordinator or a scheduler
+replacement. Shared [transport and scope](../motor-deploy/references/target-and-transport.md)
+apply to remote Motor operations, with no silent transport fallback.
 
 ## Motor private knowledge routing
 

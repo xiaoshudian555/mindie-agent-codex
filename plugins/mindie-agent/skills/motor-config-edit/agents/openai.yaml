@@ -1,0 +1,6 @@
+interface:
+  display_name: "Motor 原生配置"
+  short_description: "依据当前版本和用户意图生成原生配置，保留原件并展示字段差异"
+  default_prompt: "使用 $motor-config-edit，根据目标和当前 Motor 版本生成或修改原生配置，说明字段差异和验证结果。"
+policy:
+  allow_implicit_invocation: true

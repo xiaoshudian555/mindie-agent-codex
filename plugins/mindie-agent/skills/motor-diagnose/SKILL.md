@@ -1,56 +1,65 @@
 ---
 name: motor-diagnose
-description: "Read-only diagnosis of Motor deployment, startup, Coordinator readiness and inference failures. Use for Motor 定位、排障、启动失败、推理失败, or after a failed native deployment or basic validation."
+description: "Investigate Motor failures and anomalies from live services, logs, source or experiment artifacts. Use for Motor 排障、定位、启动失败、运行异常、请求错误、性能退化、精度告警; repairs follow the user-authorized scope."
 ---
 
-# Motor diagnose
+# Motor evidence-driven diagnosis
 
-Read [target and transport](../motor-deploy/references/target-and-transport.md).
-Use the shared remote-dev tools and selected kube context. No local workspace,
-private experience script, prior run ID, or successful deployment is required.
+Investigate the user's actual symptom, including cases absent from the reference
+examples. Start from available live state, supplied logs, request/benchmark
+artifacts or source. No successful deploy, workspace record, local checkout or
+Kubernetes cluster is required to begin.
 
-## Preserve and collect
+Read [target and transport](../motor-deploy/references/target-and-transport.md)
+when collecting remotely. For offline evidence record its origin, revision,
+time range and gaps; do not present it as a current live observation.
 
-Record the symptom, failed stage, endpoint/context/namespace, UTC time window,
-exact command/exit status, expected and actual result. Preserve first-failure
-output before any retry. If an external write's result is unknown, inspect
-actual resources and the original session rather than rerun the write.
+## Establish what needs explaining
 
-Collect what can exist at that stage, bounded to relevant resources:
+Record expected versus actual behavior, affected requests/components, time
+window, last relevant change, reproducibility and current impact. Preserve the
+first failure and any original execution handle. Resolve unknown facts from
+available evidence; only dependent checks wait for missing access or choices.
 
-```bash
-kubectl --context "$CTX" get all -n "$NS" -o wide
-kubectl --context "$CTX" get events -n "$NS" --sort-by=.lastTimestamp
-kubectl --context "$CTX" describe pod -n "$NS" "$POD"
-kubectl --context "$CTX" logs -n "$NS" "$POD" --all-containers --timestamps
-kubectl --context "$CTX" logs -n "$NS" "$POD" --all-containers --previous --timestamps
-```
+## Choose checks by information gained
 
-Missing previous logs or an absent namespace is an observation, not a reason to
-invent evidence or stop all other relevant collection. Follow existing workload
-ownership to choose Pods; include involved CRs, services/endpoints, current native
-config, generated manifests and existing deployer auto-log output when relevant.
-Read [diagnostic routing](references/routing.md) to discriminate causes.
+Form plausible competing explanations with supporting, contradictory and
+missing evidence. Use [investigation guidance](references/routing.md) as clues,
+not an exhaustive taxonomy or mandatory checklist. Select the smallest next
+check that can distinguish the candidates, then revise them from the result.
 
-## Boundaries and report
+Follow the implicated path across client, API/service, Motor control/routing,
+engine, transfer, runtime and environment as the evidence requires. Inspect
+current source and callers when a code-level claim matters. Compare config
+intent, generated resources, effective config and loaded package only where
+relevant. Do not infer a code defect or device root cause from a log keyword.
 
-Diagnosis authorizes no config edits, retries, restart, delete, repair, scaling,
-source synchronization or fault injection. Redact secrets from reported config
-and logs. Save artifacts only under an explicitly chosen local evidence path,
-not tracked plugin/source files. Existing selected knowledge may help, but
-knowledge access or experience capture is not required to collect live facts.
+Collect bounded evidence from the failing stage. Kubernetes events/describes,
+current/previous container logs and owner resources are useful for cluster
+failures; absent Pods or an unavailable previous log do not invalidate other
+checks. Offline diagnosis need not run kubectl. Preserve commands, timestamps,
+request IDs, raw artifact references and uncertainty; redact secrets.
 
-Report primary category and confidence, symptom vs proximate/root cause,
-chronological evidence with source commands, ruled-out alternatives, missing
-facts, and the smallest next check. Use `unknown` if evidence cannot distinguish
-hypotheses. Suggest a mutation only as a separate action needing authorization;
-do not mistake a missing package/runtime for permission to install or repair it.
+Use [motor-performance-analysis](../motor-performance-analysis/SKILL.md) for
+performance attribution and [motor-accuracy](../motor-accuracy/SKILL.md) for an
+explicit evaluation request. Neither starts load just because diagnosis needs
+more evidence. A precision alarm is not proof of wrong answers.
 
-## Private Motor knowledge
+## Conclude or continue within scope
 
-For relevant prior experience, use [Motor private knowledge](../motor-knowledge/SKILL.md)
-with `domain: motor`. Verify retrieved conditions against current evidence.
-After a verified reusable milestone, follow its selected-evidence write workflow
-and report local vs private-PR status separately. Knowledge failure does not
-prevent live evidence collection. Do not bulk-import transcripts or publish
-upstream as a side effect of this workflow.
+Stop when the evidence explains the cause, or the remaining candidates require
+unavailable evidence or an action beyond current authorization. Return the
+smallest discriminating next check in the latter case, with root cause unknown.
+Distinguish symptom, proximate cause, root cause and proposed correction.
+
+Read-only diagnosis does not authorize repair, extra load, restart, destructive
+experiments or installing tools. If the user requested diagnosis AND repair,
+carry the established scope into [motor-deploy](../motor-deploy/SKILL.md) or the
+owning skill, show the evidenced change, execute and verify without asking again
+for the same authorization. Ask only for genuinely new scope or missing choices.
+An unknown external write is reconciled, never replayed as a diagnostic probe.
+
+Report the causal evidence, confidence, alternatives ruled out, unresolved
+hypotheses and next action. Use [Motor knowledge](../motor-knowledge/SKILL.md) to
+retrieve relevant experience and record tested reuse outcomes. Distill selected
+verified findings at milestones; keep hypotheses distinct from reproduced facts.

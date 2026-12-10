@@ -1,70 +1,75 @@
 ---
 name: motor-deploy
-description: "Deploy a named Motor service with its native deployer in a concrete target environment, or check that deployment's preflight and status. Use for Motor 部署、起服务、部署前检查. Generic Docker/RBG startup and code-only tasks keep their own workflow."
+description: "Prepare and carry out Motor deployment or a requested lifecycle change, including missing native configuration and optional package preparation. Use for Motor 部署、起服务、更新、重启、停止 and deployment preflight/status."
 ---
 
-# Motor deploy
+# Motor deployment and lifecycle
 
-Use Motor's native deployer through the existing MindIE Agent remote-dev MCP.
-Read [target and transport](references/target-and-transport.md) first.
-This skill does not require a local motor-workspace checkout.
+Complete the user's selected deployment goal using the target version's native
+interfaces. An existing configuration is useful input, not an entry requirement.
+This skill works without a local motor-workspace checkout.
 
-## Resolve the requested action
+Read [target and transport](references/target-and-transport.md). Keep discussion,
+artifact preparation, read-only checks and live changes distinct. An explicit
+instruction authorizes its necessary in-scope work; retain that authorization
+across steps. Do not ask for approval again merely because a subskill is loaded.
 
-- Discussion or a deployment example: explain or inspect; do not execute a live action.
-- Preflight/status: inspect the selected endpoint and cluster only.
-- Deploy: require a named service/model, concrete target, existing native
-  configuration, and authorization covering that target. An explicit deployment
-  instruction supplies authorization; do not ask again within its scope.
-- Restart, stop, scale, source replacement, wheel building and fault injection
-  are outside this initial integration. Report that boundary rather than infer
-  permission from deploy or diagnose.
+## Establish the goal and current state
 
-Missing target facts block only dependent steps. Never select a host from the
-current directory or an old successful run.
+Resolve the requested model/service, target, desired end state, constraints and
+acceptance checks from the request, existing config and read-only observations.
+Discover missing facts before asking. Ask only for choices that cannot be
+inferred and materially affect the result; continue independent preparation.
+Never select a target from cwd or an old successful run.
 
-## Procedure
+Determine whether this is a new deployment, an update to an existing service,
+a component-only change, restart, stop, preflight or status. Inspect actual
+ownership, current config, software revision and native CLI capabilities.
+Generic Docker/RBG tasks keep their own workflow; do not force them through
+Motor's native deployer. If this selected Motor revision itself implements a
+requested backend/mode, inspect and follow that native path; a historical hint
+list neither proves nor rules out support.
 
-1. Read current remote `user_config.json` and `env.json`, selected Motor version
-   and `<motor_source>/examples/deployer/deploy.py --help`. Confirm namespace
-   (`motor_deploy_config.job_id`), model/served name, deploy mode, image,
-   weight mounts, P/D placement, parallel sizes, NPU requirements and ports.
-   Do not invent fields or silently edit config; report a missing or
-   inconsistent value. Config authoring is outside this initial integration.
-2. Read [native preflight and deploy](references/native-deploy.md), including
-   the mode-specific [environment contract](references/environment-contract.yaml).
-   Query live API resources, scheduler/operator health, nodes, services and
-   access from the selected remote host using the explicit kube context.
-3. For preflight-only requests, report results and stop before dry-run. A native
-   dry-run writes generated files on the remote filesystem even though it does
-   not apply cluster resources; run it only within a deploy/config-validation
-   request that covers those output files.
-4. Run native dry-run, review generated manifests and server-side validation as
-   described in the reference. Show the exact target, namespace, config path,
-   command and generated changes. Stop on a failed prerequisite.
-5. Run native `deploy.py --config_dir <config_dir>` only within the user's
-   authorized scope. Track its returned session; reconcile uncertain effects
-   before retrying. A command timeout is not proof that no resources exist.
-6. Inspect current generated workloads and service endpoints. Then load
-   [Motor validation](../motor-validate/SKILL.md) for Coordinator readiness and the requested basic inference.
-   Report deployment, readiness and inference as separate observations.
-7. On dry-run/deploy failure, missing expected workload/endpoint, or bounded
-   startup timeout, load [Motor diagnosis](../motor-diagnose/SKILL.md) before retry or repair. Diagnosis
-   itself does not authorize mutation.
+## Prepare only what this goal needs
 
-## Report
+| Need | Read / use |
+| --- | --- |
+| Find an available environment | [motor-resources](../motor-resources/SKILL.md) |
+| Create or change native config | [motor-config-edit](../motor-config-edit/SKILL.md) |
+| Build a requested Motor package | [motor-build-wheel](../motor-build-wheel/SKILL.md) |
+| Cluster preflight, dry-run, native deploy | [native deployment](references/native-deploy.md) |
+| Component update, restart or stop | [lifecycle](references/lifecycle.md) |
+| Online scaling | [motor-scale](../motor-scale/SKILL.md) |
 
-Include endpoint/context/namespace, source revision, config and output paths,
-exact commands, session handles, exit status, observed resources, validation
-results and evidence references. Distinguish `PASS`, `FAIL`, `BLOCKED`, `NOT RUN`
-and unresolved external effects. A successful deploy command alone is not
-proof of readiness or inference.
+Existing image packages and a usable remote tree need no source synchronization
+or rebuild. Copy source only when requested/necessary for the chosen change;
+inspect dirty files, destination ownership and overwrite scope first. A build
+alone does not authorize package installation or a service restart.
 
-## Private Motor knowledge
+Review the concrete target, config diff, expected workload changes and validation
+scope before mutation. Do not invent another deployer, workflow gate or config
+schema. Use native user_config.json/env.json and current supported tooling.
 
-For relevant prior experience, use [Motor private knowledge](../motor-knowledge/SKILL.md)
-with `domain: motor`. Verify retrieved conditions against current evidence.
-After a verified reusable milestone, follow its selected-evidence write workflow
-and report local vs private-PR status separately. Knowledge failure does not
-prevent live evidence collection. Do not bulk-import transcripts or publish
-upstream as a side effect of this workflow.
+## Execute and verify
+
+Run only the selected native operation; track its returned session. Preserve
+the first failure. After interruption or an uncertain result inspect the
+original handle and actual state before retrying. Do not make automatic rollback
+promises: restore only within the agreed scope and supported mechanism.
+
+For deploy/update/restart, inspect affected workload readiness and endpoints,
+then use [motor-validate](../motor-validate/SKILL.md) for the chosen service checks.
+For stop, verify the selected resources stopped and unrelated resources remain.
+For preflight/status, report the observations without applying resources.
+A successful command, Pod Ready, Coordinator readiness and inference success
+are different assertions.
+
+On failure use [motor-diagnose](../motor-diagnose/SKILL.md) before another change.
+If repair is already requested, carry out the smallest evidenced in-scope fix
+and revalidate; diagnosis does not expand the authorized target or action.
+Report exact commands, revisions, config/output paths, session handles, observed
+changes and PASS/FAIL/BLOCKED/NOT RUN per assertion, including unknown effects.
+
+Use [Motor knowledge](../motor-knowledge/SKILL.md) for applicable experience during
+preparation or diagnosis and for selected verified findings afterward. Private
+publication and upstream publication remain separate scopes.

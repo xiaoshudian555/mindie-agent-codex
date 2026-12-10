@@ -20,10 +20,10 @@ Existing endpoint aliases may select hosts; Motor config/source is not required.
 
 For several hosts, list the chosen scope, deduplicate host/port/user, and reuse
 known credential references. Import an existing credential only when authorized,
-with install_key=false and no secret output. When two endpoints in one credential
-or network group fail for the same reason, stop that group's remaining probes
-and label them NOT CHECKED rather than continue trying credentials. Unrelated
-reachable groups may still be inspected.
+with install_key=false and no secret output. When observations establish a shared credential or network blocker, stop
+dependent probes and label them NOT CHECKED rather than retrying credentials
+across that group. Distinguish host-specific failures; independently reachable
+targets may still be inspected.
 
 ## Collect and compare
 
@@ -43,6 +43,16 @@ reachable groups may still be inspected.
    zero occupancy. A standalone host without K8s can have a hardware observation,
    but its scheduler/reservation availability remains unknown.
 
+## Relate candidates to the requested workload
+
+When a model/topology goal is supplied, compare actual per-node device shape,
+HBM, placement, mounts/image evidence and scheduler constraints to its known
+requirements. Derive memory/device needs from verified config or measurements;
+unknown model requirements remain unknown, not a guessed capacity estimate.
+Report a viable candidate set and gaps; this read-only comparison does not
+reserve cards, edit config or start a load. Pass verified facts to motor-deploy
+when deployment is separately requested. Do not repeat already resolved questions.
+
 ## Classify without acquiring
 
 - **Candidate idle / 候选空闲**: current device health is OK and no device process
@@ -51,7 +61,8 @@ reachable groups may still be inspected.
 - **Occupied / 正在占用**: a device process, scheduled allocation, or a confirmed
   reservation consumes the resource. Zero utilization does not negate occupancy.
 - **Unknown / 无法确认**: access failure, incomplete/truncated evidence, ambiguous
-  topology, reservation unknown or contradictory runtime/scheduler views.
+  topology or contradictory runtime/scheduler views. Unknown reservation makes
+  ownership unknown; it does not erase a valid device occupancy observation.
 - **Not checked / 未检查**: outside selected scope or skipped after group failure.
 
 K8s numeric headroom is an estimate, not physical card identity. On multi-Die

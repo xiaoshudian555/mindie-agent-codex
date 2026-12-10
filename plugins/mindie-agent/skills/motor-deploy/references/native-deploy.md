@@ -1,75 +1,60 @@
-# Native Motor preflight, dry-run and deployment
+# Native preflight and deployment
 
-## Read-only preflight
+## Resolve version-specific requirements
 
-Read the current native config and environment-contract.yaml. Supported modes
-are `infer_service_set`, `multi_deployment`, `single_container`; when the field
-is absent confirm the target version's default before using infer_service_set.
-Reject an invalid mode. The bundled contract comes from motor-workspace; check
-it against the selected Motor version and cluster instead of inventing CRDs.
+Read current native config, deployer help, templates and relevant implementation
+in the selected Motor revision. Derive supported modes, API kinds, scheduler,
+operator, resource keys and ports from what this deployment actually generates.
+Do not enforce a historical cluster component list as universal requirements.
+[The environment reference](environment-contract.yaml) contains discovery hints
+only; unresolved requirements stay unknown until checked against target code.
 
-On the selected remote endpoint, with an explicit context:
+Check API access for the needed namespace/resources (cluster-wide list access
+is not inherently required). Inspect scheduler/operator health only where the
+chosen manifests require them. Assess actual NPU requests, placement, node
+health, weight mounts and image accessibility. Use motor-resources when capacity
+needs investigation; allocatable totals do not establish free resources.
+Check actual Service ports/ranges/conflicts rather than template defaults.
+Image observations cover only the nodes actually inspected; do not create a
+privileged DaemonSet as an automatic read-only preflight.
 
-```bash
-kubectl --context "$CTX" version
-kubectl --context "$CTX" auth can-i get pods -A
-kubectl --context "$CTX" get nodes -o json
-kubectl --context "$CTX" api-resources
-kubectl --context "$CTX" get pods -A -o wide
-kubectl --context "$CTX" get services -A -o json
-```
+## Generate and review
 
-Require access, the contract's mandatory API resources and ready components;
-for each one-of group require at least one matching alternative and record it.
-`infer_service_set` needs its operator/API group; the other two modes do not.
-Missing `noded` is a warning/unknown because its necessity is unconfirmed.
-Require advertised NPU resources and assess schedulable capacity/placement from
-live requests and selected topology. An allocatable total alone does not prove
-free capacity. Check model mounts and image availability with existing evidence;
-do not create a DaemonSet or claim complete node image coverage from old Pods.
-Check actual generated/configured NodePorts against the cluster's configured
-range (the contract lists defaults), uniqueness, and existing Services. A port
-belonging to this deployment must be evaluated against the proposed update;
-report conflicts without changing config or unrelated Services.
-
-## Native dry-run (writes generated files, does not apply resources)
-
-Set remote workdir to `<motor_source>/examples/deployer` and execute:
+In the selected remote <motor_source>/examples/deployer, after verifying help:
 
 ```bash
 python3 deploy.py --config_dir "$CONFIG_DIR" --dry-run
 ```
 
-Confirm actual output paths from this version's output. Inspect each generated
-Kubernetes YAML for namespace, image, resources, mounts, placement, ports and
-workload kind/name. Do not pass helper JSON/log files to kubectl. Never inject
-source-tree PYTHONPATH; runtime uses image packages or an explicitly supplied
-Motor wheel via its existing boot mechanism. This integration does not build
-or replace wheels or overwrite remote source.
+Dry-run writes generated files. Use a task-owned output location or preserve
+existing output before a native CLI that overwrites it; establish its behavior
+from current source. It is not a read-only cluster probe. Inspect this invocation's
+exact YAML list, namespace, image, roles, resources, mounts, placement and ports.
+Do not include stale manifests, helper JSON or logs in kubectl apply.
 
-Before server-side dry-run check the namespace already exists. If absent,
-report the blocker; preflight/config validation does not create namespaces.
-For every generated YAML file, use its exact quoted path as a separate `-f`
-argument to `kubectl --context "$CTX" apply --dry-run=server ...`. Do not use a
-wildcard that includes stale output or non-manifests. A failed dry-run routes
-to motor-diagnose with command, exit status, stderr and implicated manifests.
+With API access, use explicit context and namespace and each exact quoted YAML
+as a separate -f argument for server-side dry-run. If the namespace is absent,
+record server validation as BLOCKED. This need not block config generation.
+For an authorized new deployment, review the native namespace-creation behavior
+and include creating only the new task namespace in the deployment plan; then
+perform server validation before applying workloads. Validation-only requests
+never create namespaces. Respect admission errors rather than bypassing them.
 
-## Authorized deployment
+## Execute
 
-Confirm deploy.py's target context from the selected endpoint. Where the native
-CLI lacks a context flag, run it with an execution-scoped KUBECONFIG copy that
-selects `$CTX` using the target version's supported mechanism; do not mutate the
-shared kubeconfig/current-context. If that cannot be done safely, report BLOCKED.
-Then execute in the same remote deployer working directory:
+Bind the native CLI to the explicit selected kube context. Where it has no
+context option, use an execution-scoped protected KUBECONFIG copy with that
+context; never change the shared current-context. Remove task-owned copies at
+completion and never print credential contents. Unresolved context means BLOCKED.
 
 ```bash
 python3 deploy.py --config_dir "$CONFIG_DIR"
 ```
 
-Preserve stdout/stderr, session handle and exit status. Inspect the actual
-workload kinds generated by this invocation, Pods, Services, endpoints and
-namespace events using `$CTX` and `$NS`; wait with a bounded condition for each
-expected workload. Do not infer workload kinds, restart all workloads or delete
-a namespace. Deployment success requires native command success and required
-current workloads Ready. Coordinator readiness and inference are separate
-assertions owned by motor-validate.
+Track the original session and inspect generated workload kinds and live owner
+resources with explicit context/namespace. Use a bounded observation deadline
+from relevant settings or the selected task; report timeout without silently
+extending it. Preserve stdout/stderr, exit status and unknown external effects.
+Then perform the selected motor-validate checks. On failure use motor-diagnose
+before another write, including a retry. No source-tree PYTHONPATH overrides;
+run installed image packages or a deliberately prepared native wheel path.

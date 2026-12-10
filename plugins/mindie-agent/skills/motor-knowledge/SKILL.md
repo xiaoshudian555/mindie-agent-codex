@@ -11,11 +11,17 @@ Read [the private workflow](references/private-workflow.md) before writing.
 
 ## Retrieve
 
-Call `knowledge_query` with `domain: motor`, the symptom and known applicability
+Call `knowledge_query` with `domain: motor`, the goal or symptom and known applicability
 conditions (for example `framework: motor`). Read relevant returned references
 with `knowledge_explain`; cite revisions and check against current source and
 live evidence. No match and a failed feed are different outcomes.
 Use `knowledge_feedback` for actual use, keeping inconclusive outcomes explicit.
+
+No match permits investigation from current evidence. A hit is not an executable
+runbook: verify version, topology, backend and observation conditions before use.
+Record feedback only for actual attempted reuse, including inconclusive outcomes.
+This applies equally to configuration, builds, functional/accuracy checks,
+performance, scaling and reliability; never publish raw histories as a side effect.
 
 ## Distill
 
