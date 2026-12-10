@@ -1,6 +1,6 @@
 ---
 name: mindie-agent
-description: "Ascend NPU, vLLM-Ascend, xLLM, MindIE-SD, AscendC, and Triton engineering workflow using out-of-the-box mindie-remote-dev (10-tool codex profile) and mindie-tools MCP servers, including L1-L4 graded knowledge and the read-only mindie_doctor health check."
+description: "Ascend NPU, vLLM-Ascend, xLLM, MindIE-SD, Motor deployment/diagnosis/basic validation, AscendC, and Triton engineering workflow using out-of-the-box mindie-remote-dev (10-tool codex profile) and mindie-tools MCP servers, including L1-L4 graded knowledge and the read-only mindie_doctor health check."
 ---
 
 # MindIE Agent (Ascend NPU Engineering Workflow)
@@ -28,3 +28,12 @@ description: "Ascend NPU, vLLM-Ascend, xLLM, MindIE-SD, AscendC, and Triton engi
 - Tool schemas, profiler flags, and experiment ledger: [Domain Tooling](references/domain-skills.md)
 - Diagnostic isolation and scale-up verification (`W1-W7`): [Diagnostic Reasoning](references/diagnostic-reasoning.md)
 - Session, sharing, `mindie_doctor`, and SSH/NPU setup: [Capture & Operation Lifecycle](references/activation-lifecycle.md)
+
+## 5. Motor serving workflows
+
+- Motor-native deployment/preflight/status: load [motor-deploy](../motor-deploy/SKILL.md).
+- Motor startup/readiness/inference failure: load [motor-diagnose](../motor-diagnose/SKILL.md).
+- Motor connection, Coordinator readiness or basic inference checks: load [motor-validate](../motor-validate/SKILL.md).
+- Generic startup, Docker/RBG tasks and code-only questions do not imply Motor-native deployment.
+- These Motor skills use shared remote-dev and explicit target/context, preserving the user's authorization. For Motor operations, report a missing remote tool instead of silently switching to raw SSH or replaying uncertain writes.
+- Kubernetes/MindCluster owns deployed device placement; the Agent coordinator does not replace that scheduler or the Motor Coordinator.

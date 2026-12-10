@@ -1,0 +1,5 @@
+interface:
+  display_name: "Motor 诊断"
+  short_description: "采集真实集群证据并只读定位 Motor 启动和推理故障"
+policy:
+  allow_implicit_invocation: true

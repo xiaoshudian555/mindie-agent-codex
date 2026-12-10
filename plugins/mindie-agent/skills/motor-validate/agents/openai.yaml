@@ -1,0 +1,5 @@
+interface:
+  display_name: "Motor 基础验证"
+  short_description: "检查远端连接、Coordinator 就绪和真实基础推理"
+policy:
+  allow_implicit_invocation: true

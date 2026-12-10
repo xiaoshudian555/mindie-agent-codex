@@ -1,0 +1,5 @@
+interface:
+  display_name: "Motor 部署"
+  short_description: "检查目标环境并使用 Motor 原生部署器启动指定服务"
+policy:
+  allow_implicit_invocation: true
