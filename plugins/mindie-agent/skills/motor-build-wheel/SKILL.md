@@ -5,6 +5,10 @@ description: "Build a Motor wheel using the selected source and a compatible tar
 
 # Motor package build
 
+Read and apply [shared unexpected-result handling](../motor-diagnose/references/unexpected-results.md) before execution.
+Unexpected outcomes automatically continue to investigation unless the user
+explicitly opts out; preserve existing scope and required cleanup.
+
 Read [target and transport](../motor-deploy/references/target-and-transport.md)
 for remote work and [Motor knowledge](../motor-knowledge/SKILL.md) when prior
 experience or a verified reusable result is relevant. Use current source and

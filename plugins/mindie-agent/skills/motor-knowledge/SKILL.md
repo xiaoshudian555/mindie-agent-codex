@@ -5,6 +5,10 @@ description: "Search Motor private knowledge and distill verified Motor deployme
 
 # Motor private knowledge
 
+Read and apply [shared unexpected-result handling](../motor-diagnose/references/unexpected-results.md) before execution.
+Unexpected outcomes automatically continue to investigation unless the user
+explicitly opts out; preserve existing scope and required cleanup.
+
 Use the registered `motor` domain. Repository and authorization live in the
 user's MindIE config, never in this public plugin or a model-supplied URL.
 Read [the private workflow](references/private-workflow.md) before writing.

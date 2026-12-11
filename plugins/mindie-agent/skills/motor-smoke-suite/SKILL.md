@@ -5,6 +5,10 @@ description: "Compose a requested Motor acceptance subset using the existing nat
 
 # Motor acceptance composition
 
+Read and apply [shared unexpected-result handling](../motor-diagnose/references/unexpected-results.md) before execution.
+Unexpected outcomes automatically continue to investigation unless the user
+explicitly opts out; preserve existing scope and required cleanup.
+
 Read [target and transport](../motor-deploy/references/target-and-transport.md)
 for remote work and [Motor knowledge](../motor-knowledge/SKILL.md) when prior
 experience or a verified reusable result is relevant. Use current source and
@@ -28,7 +32,9 @@ removal or arbitrary load. For scheduled runs require explicit preauthorization
 of target/actions/limits and use the existing scheduler's mechanism; do not
 invent signed profiles or a new orchestration daemon.
 
-On failure preserve evidence and execute mandatory in-scope restoration. Proceed
+On failure preserve evidence and execute mandatory in-scope restoration, then
+investigate unexpected results per the shared rule unless explicitly opted out.
+Proceed
 to another case only when its preconditions hold and the target is proven safe
 for it; otherwise stop with the blocked cases and unresolved impact. Report
 case-level PASS/FAIL/BLOCKED/NOT RUN, raw artifact paths, thresholds, cleanup and

@@ -5,6 +5,10 @@ description: "Prepare and carry out Motor deployment or a requested lifecycle ch
 
 # Motor deployment and lifecycle
 
+Read and apply [shared unexpected-result handling](../motor-diagnose/references/unexpected-results.md) before execution.
+Unexpected outcomes automatically continue to investigation unless the user
+explicitly opts out; preserve existing scope and required cleanup.
+
 Complete the user's selected deployment goal using the target version's native
 interfaces. An existing configuration is useful input, not an entry requirement.
 This skill works without a local motor-workspace checkout.

@@ -5,6 +5,10 @@ description: "Investigate Motor failures and anomalies from live services, logs,
 
 # Motor evidence-driven diagnosis
 
+Read and apply [shared unexpected-result handling](references/unexpected-results.md) before execution.
+Unexpected outcomes automatically continue to investigation unless the user
+explicitly opts out; preserve existing scope and required cleanup.
+
 Investigate the user's actual symptom, including cases absent from the reference
 examples. Start from available live state, supplied logs, request/benchmark
 artifacts or source. No successful deploy, workspace record, local checkout or
@@ -13,6 +17,11 @@ Kubernetes cluster is required to begin.
 Read [target and transport](../motor-deploy/references/target-and-transport.md)
 when collecting remotely. For offline evidence record its origin, revision,
 time range and gaps; do not present it as a current live observation.
+
+When entered automatically, use the originating operation's target, expected/
+observed mismatch, time window, handles and evidence. Do not make the user repeat
+them or ask whether diagnosis is wanted. When already investigating, incorporate
+check failures into the same hypotheses; do not recursively invoke this skill.
 
 ## Establish what needs explaining
 

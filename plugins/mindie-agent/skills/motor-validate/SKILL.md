@@ -5,6 +5,10 @@ description: "Validate a live Motor service's Coordinator readiness and basic re
 
 # Motor basic validation
 
+Read and apply [shared unexpected-result handling](../motor-diagnose/references/unexpected-results.md) before execution.
+Unexpected outcomes automatically continue to investigation unless the user
+explicitly opts out; preserve existing scope and required cleanup.
+
 Read [target and transport](../motor-deploy/references/target-and-transport.md).
 Resolve selected context/namespace, served model, Coordinator Services and
 current endpoints from native config and live resources. Read current API/service

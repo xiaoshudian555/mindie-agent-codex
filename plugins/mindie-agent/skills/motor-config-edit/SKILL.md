@@ -5,6 +5,10 @@ description: "Find Motor model recipes, fall back to vLLM-Ascend recipes and con
 
 # Motor native configuration and composable features
 
+Read and apply [shared unexpected-result handling](../motor-diagnose/references/unexpected-results.md) before execution.
+Unexpected outcomes automatically continue to investigation unless the user
+explicitly opts out; preserve existing scope and required cleanup.
+
 Read [target and transport](../motor-deploy/references/target-and-transport.md)
 for remote work. No local motor-workspace checkout is required. Existing user-
 selected config remains authoritative input; use helper compose for feature-only

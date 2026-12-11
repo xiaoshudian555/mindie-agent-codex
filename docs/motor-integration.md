@@ -60,6 +60,16 @@ No-match stops and notifies the user; no third-party recipe provider is consulte
 See [recipe design and verification](motor-recipes.zh-CN.md) for the actual
 supported forms, staged MMC setup, real repository cases and remaining checks.
 
+## Unexpected results: continue diagnosis by default
+
+Every Motor skill directly loads the same unexpected-result policy. A mismatch
+with the user's goal or an established assertion continues to investigation
+unless the user explicitly opts out. Successful exit status is insufficient
+when the actual goal is unmet. Existing authorization, privacy, restoration and
+cleanup scope remain in force; investigation does not authorize extra mutations.
+See [shared policy design and verification](motor-unexpected-results.zh-CN.md)
+for expected negative tests, performance routing, stopping conditions and limits.
+
 ## Shared components and scope
 
 Remote work uses existing remote-dev commands, sessions and artifacts. The

@@ -5,6 +5,10 @@ description: "Read-only inventory of existing Motor/Ascend hosts, NPU process an
 
 # Motor resource inventory
 
+Read and apply [shared unexpected-result handling](../motor-diagnose/references/unexpected-results.md) before execution.
+Unexpected outcomes automatically continue to investigation unless the user
+explicitly opts out; preserve existing scope and required cleanup.
+
 Use existing MindIE Agent remote-dev to show which known machines/devices are
 candidates for a real deployment. Read [target and transport](../motor-deploy/references/target-and-transport.md)
 and [resource evidence](references/resource-evidence.md) before probing.

@@ -33,6 +33,11 @@ description: "Ascend NPU, vLLM-Ascend, xLLM, MindIE-SD, Motor deployment, diagno
 
 Use the selected skill without requiring a motor-workspace checkout. Load only
 what the goal needs and carry established authorization across subskills.
+For every Motor task, read and apply
+[shared unexpected-result handling](../motor-diagnose/references/unexpected-results.md).
+An observed mismatch with the user's goal or an established assertion continues
+automatically to investigation unless explicitly opted out; do not end at the
+failure notice or ask whether to diagnose. Preserve existing action/target scope.
 
 | User goal | Skill |
 | --- | --- |

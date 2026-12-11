@@ -64,6 +64,14 @@ reconcile uncertain operations before switching. Missing access does not
 authorize installing dependencies, changing authentication or repairing a cluster.
 Explicit user instructions take precedence; preserve previously authorized scope.
 
+## Unexpected outcomes across Motor skills
+
+Apply [the shared unexpected-result policy](../../motor-diagnose/references/unexpected-results.md)
+to every operation, including successful commands whose observed effects miss
+the goal. A BLOCKED/FAIL label stops dependent execution, not available permitted
+investigation. Keep established authorization and explicit opt-out across subskills.
+An opt-out is not permission to skip mandatory restoration or hide the failure.
+
 ## Scope and evidence shared by Motor skills
 
 Carry the user's existing authorization across subskills. A specific request to
