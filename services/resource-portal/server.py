@@ -2,7 +2,7 @@
 import argparse,collections,http.cookies,json,logging,os,secrets,ssl,threading,time
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit,parse_qs
 from cluster import Cluster
 from store import Store,Error
 
@@ -63,9 +63,20 @@ class Handler(BaseHTTPRequestHandler):
     if path=='/api/register':app.store.register(data);self.respond(201,{'ok':True});return
     user,token=app.store.login(data);cookie='portal_session='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200'+('; Secure' if app.config.get('tls_cert') else '')
     self.respond(200,{'user':user},cookie);return
+   if method=='POST' and path in ['/api/device/start','/api/device/poll','/api/agent/refresh']:
+    if path!='/api/device/poll':app.throttle(self.client_address[0]+path)
+    if path=='/api/device/start':
+     result=app.store.device_start(data);result['verification_uri']=app.config['public_url'].rstrip('/')+'/#connect='+result['user_code']
+    elif path=='/api/device/poll':result=app.store.device_poll(data)
+    else:result=app.store.agent_refresh(data)
+    self.respond(200,result);return
    actor,token=self.authentication();result={'ok':True};status=200
    if method=='GET' and path=='/api/me':result={'user':actor,**app.public_config()}
    elif method=='GET' and path=='/api/state':result={'requests':app.store.requests(),'cluster':app.cluster.snapshot(),**app.public_config()}
+   elif method=='GET' and path=='/api/whitelist':result={'entries':app.store.whitelist_list(actor)}
+   elif method=='GET' and path=='/api/device':result=app.store.device_preview(actor,parse_qs(urlsplit(self.path).query).get('code',[''])[0])
+   elif method=='POST' and path=='/api/whitelist':result=app.store.whitelist_set(actor,data)
+   elif method=='POST' and path=='/api/device/approve':app.store.device_approve(actor,data)
    elif method=='GET' and path=='/api/tokens':result={'tokens':app.store.list_tokens(actor)}
    elif method=='GET' and path=='/api/audit':app.store.admin(actor);result={'events':app.store.audit()}
    elif method=='POST' and path=='/api/logout':app.store.logout(token)

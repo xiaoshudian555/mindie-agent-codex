@@ -17,11 +17,11 @@ async function api(path,data,idem){
 function loggedOut(){me=null;state=null;$('app').hidden=true;$('login').hidden=false;document.querySelectorAll('dialog[open]').forEach(d=>d.close());}
 async function start(){
  const result=await api('/api/me');me=result.user;$('login').hidden=true;$('app').hidden=false;$('user-badge').textContent=`${me.name} · ${me.username}`;$('admin-panel').hidden=me.role!=='admin';$('audit-panel').hidden=me.role!=='admin';
- $('profile').innerHTML=[['负责人',me.name],['账号',me.username],['团队',me.team||'待补充'],['联系方式',me.contact]].map(([k,v])=>`<div><p>${escape(k)}</p><strong>${escape(v)}</strong></div>`).join('');await refresh();
+ $('profile').innerHTML=[['负责人',me.name],['账号',me.username],['团队',me.team||'待补充'],['联系方式',me.contact]].map(([k,v])=>`<div><p>${escape(k)}</p><strong>${escape(v)}</strong></div>`).join('');await refresh();await showDevice();
 }
 async function refresh(){
  if(!me)return;
- try{state=await api('/api/state');render();if(section==='account')await renderTokens();if(section==='queue'&&me.role==='admin')await renderAudit();}
+ try{state=await api('/api/state');render();if(section==='account'){await renderTokens();if(me.role==='admin')await renderWhitelist();}if(section==='queue'&&me.role==='admin')await renderAudit();}
  catch(e){if(e.status===401)loggedOut();else notify(e.message,true);}
 }
 function actions(r){
@@ -74,3 +74,27 @@ $('new-request').onclick=requestModal;$('new-request-queue').onclick=requestModa
 $('reconcile').onclick=async()=>{try{await api('/api/reconcile',{});notify('已按集群 Lease 核对待确认状态，未修改业务负载。');await refresh();}catch(error){notify(error.message,true);}};
 $('copy-secret').onclick=async()=>{try{await navigator.clipboard.writeText($('secret-value').value);$('copy-secret').textContent='已复制';setTimeout(()=>$('copy-secret').textContent='复制',1500);}catch(e){$('secret-value').select();}};
 start().catch(()=>loggedOut());setInterval(refresh,10000);
+
+function connectCode(){return new URLSearchParams(location.hash.slice(1)).get('connect')||'';}
+async function showDevice(){
+ const code=connectCode();$('device-panel').hidden=true;if(!code)return;
+ if(!me){$('auth-error').textContent='请先登录本人账号，随后确认 Agent 接入。';return;}
+ try{const d=await api('/api/device?code='+encodeURIComponent(code));$('device-details').innerHTML=`<p>确认码：<strong>${escape(d.user_code)}</strong></p><p>Agent：${escape(d.label)}<br>会话：${escape(d.session_id)}<br>负责人：${escape(me.name)} · ${escape(me.contact)}<br>有效至 ${when(d.expires)}</p>`;$('device-panel').hidden=false;}
+ catch(e){notify(e.message,true);}
+}
+async function confirmDevice(allow){
+ $('device-allow').disabled=true;$('device-deny').disabled=true;
+ try{await api('/api/device/approve',{user_code:connectCode(),allow});$('device-panel').hidden=true;history.replaceState(null,'',location.pathname);notify(allow?'已确认。返回 Agent 继续即可，它会自动完成凭证配置。':'已拒绝此次接入。');}
+ catch(e){notify(e.message,true);}finally{$('device-allow').disabled=false;$('device-deny').disabled=false;}
+}
+async function renderWhitelist(){
+ const r=await api('/api/whitelist');$('whitelist').innerHTML=table(['账号','负责人 / 联系方式','授权','到期时间'],r.entries.map(w=>[escape(w.username),`${escape(w.name)}<small>${escape(w.contact)}</small>`,!w.enabled?'已禁用':w.expires&&w.expires<=Date.now()/1000?'已到期':w.expires?'临时':'永久',w.expires?when(w.expires):'长期有效']));
+}
+$('whitelist-form').addEventListener('submit',async e=>{
+ e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;
+ try{const d=Object.fromEntries(new FormData(e.target));if(d.mode==='temporary'){d.expires=new Date(d.expires).getTime()/1000;if(!Number.isFinite(d.expires))throw new Error('请填写临时到期时间');}else delete d.expires;
+ const result=await api('/api/whitelist',d);if(result.invite)showSecret('新成员注册邀请',result.invite,`已绑定账号 ${result.username}。请通过可信渠道发给本人；临时白名单请在到期前完成注册。`);else notify('白名单已更新，旧 Agent 接入已撤销。');await renderWhitelist();}
+ catch(e){notify(e.message,true);}finally{button.disabled=false;}
+});
+$('device-allow').onclick=()=>confirmDevice(true);$('device-deny').onclick=()=>confirmDevice(false);window.addEventListener('hashchange',showDevice);
+showDevice();

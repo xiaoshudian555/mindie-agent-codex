@@ -116,3 +116,5 @@ FIFO and a native Kubernetes Lease for environment-use registration; it does not
 assign physical cards or replace K8s scheduling. Both browser and Agent must bind
 a reachable human owner. Installation/registration is separate from ordinary
 read-only resource inventory, which never implies booking or deployment.
+
+Agent 首次接入和永久／临时白名单见 [一次确认接入说明](resource-portal-onboarding.md)。新版客户端内置冒烟门户的公开证书，网页确认后自动保存并续期凭证，无需用户手动配置 token 或 CA。

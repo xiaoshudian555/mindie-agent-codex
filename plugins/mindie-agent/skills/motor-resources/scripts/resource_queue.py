@@ -1,27 +1,27 @@
-"""Agent CLI for the same owner-bound HTTPS queue used by the browser.
-Token only from MOTOR_QUEUE_TOKEN_FILE; TLS CA from MOTOR_QUEUE_CA_FILE.
-"""
-import argparse,json,os,ssl,sys,urllib.request,urllib.error,uuid
-from pathlib import Path
+"""Owner-bound shared queue. First use offers browser confirmation; later calls renew automatically."""
+import argparse,json,os,socket,sys,urllib.error
+from queue_auth import Client,AccessError
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('action',choices=['status','submit','claim','end','cancel']);p.add_argument('--url',default=os.environ.get('MOTOR_QUEUE_URL'));p.add_argument('--request-id');p.add_argument('--purpose');p.add_argument('--namespace',default='');p.add_argument('--minutes',type=int,default=60);p.add_argument('--session-id');p.add_argument('--idempotency-key');p.add_argument('--note');p.add_argument('--handoff-confirmed',action='store_true');args=p.parse_args()
- if not args.url or not args.url.startswith('https://'):p.error('provide an HTTPS --url or MOTOR_QUEUE_URL')
- if not os.environ.get('MOTOR_QUEUE_TOKEN_FILE'):p.error('configure MOTOR_QUEUE_TOKEN_FILE with an owner-bound Agent credential')
- try:token=Path(os.environ['MOTOR_QUEUE_TOKEN_FILE']).read_text().strip();context=ssl.create_default_context(cafile=os.environ.get('MOTOR_QUEUE_CA_FILE'))
- except OSError:p.error('credential or CA file unavailable')
- opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),urllib.request.HTTPSHandler(context=context))
- headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};data=None;path='/api/state'
- if args.action=='submit':
-  if not args.purpose or not args.session_id or not args.idempotency_key:p.error('submit needs --purpose, --session-id and a stable --idempotency-key')
-  path='/api/requests';headers['Idempotency-Key']=args.idempotency_key;data={'purpose':args.purpose,'namespace':args.namespace,'minutes':args.minutes,'session_id':args.session_id}
- elif args.action!='status':
-  if not args.request_id:p.error('operation needs --request-id')
-  path='/api/requests/'+args.request_id+'/'+args.action;data={'note':args.note or '', 'handoff_confirmed':args.handoff_confirmed}
- request=urllib.request.Request(args.url.rstrip('/')+path,data=json.dumps(data).encode() if data is not None else None,headers=headers)
+ p=argparse.ArgumentParser();p.add_argument('action',choices=['connect','status','submit','claim','end','cancel']);p.add_argument('--url');p.add_argument('--request-id');p.add_argument('--purpose');p.add_argument('--namespace',default='');p.add_argument('--minutes',type=int,default=60);p.add_argument('--session-id',default=os.environ.get('CODEX_THREAD_ID'));p.add_argument('--label',default=socket.gethostname()[:80]);p.add_argument('--wait',type=int,default=0);p.add_argument('--idempotency-key');p.add_argument('--note');p.add_argument('--handoff-confirmed',action='store_true');args=p.parse_args()
+ if args.wait<0 or args.wait>300:p.error('--wait must be 0–300 seconds')
+ if args.action=='submit' and (not args.purpose or not args.session_id or not args.idempotency_key):p.error('submit needs --purpose, actual --session-id and a stable --idempotency-key')
+ if args.action in ('claim','end','cancel') and not args.request_id:p.error('operation needs --request-id')
+ mutation=False;token=None;client=None
  try:
-  with opener.open(request,timeout=25) as response:print(response.read().decode())
- except urllib.error.HTTPError as error:print(error.read().decode());return 2
- except (TimeoutError,urllib.error.URLError):print(json.dumps({'error':'reply unavailable; reconcile by status before resubmitting','submission_state':'uncertain' if data is not None else 'not_sent'}));return 3
- return 0
+  client=Client(args.url)
+  if not os.environ.get('MOTOR_QUEUE_TOKEN_FILE') and not args.session_id:p.error('first connection needs actual --session-id (or CODEX_THREAD_ID)')
+  token,pending=client.access(args.label,args.session_id or '',args.wait)
+  if pending:print(json.dumps(pending,ensure_ascii=False));return 4
+  if args.action=='connect':
+   owner=client.call('/api/me',token=token)['user'];print(json.dumps({'connected':True,'portal':client.url,'owner':owner['username']}));return 0
+  path='/api/state';data=None;idem=None
+  if args.action=='submit':path='/api/requests';idem=args.idempotency_key;data={'purpose':args.purpose,'namespace':args.namespace,'minutes':args.minutes,'session_id':args.session_id}
+  elif args.action!='status':path='/api/requests/'+args.request_id+'/'+args.action;data={'note':args.note or '', 'handoff_confirmed':args.handoff_confirmed}
+  mutation=data is not None;print(json.dumps(client.call(path,data,token,idem),ensure_ascii=False));return 0
+ except AccessError as error:
+  if error.code==401 and client and token and not os.environ.get('MOTOR_QUEUE_TOKEN_FILE'):client.invalidate(token)
+  print(json.dumps(error.data,ensure_ascii=False));return 2
+ except (TimeoutError,urllib.error.URLError):print(json.dumps({'error':'reply unavailable; check original state before any resubmission; reconnect if credential rotation reply was lost','submission_state':'uncertain' if mutation else 'not_sent'}));return 3
+ except (OSError,ValueError,KeyError):print(json.dumps({'error':'credential, trust or local state unavailable; check private state permissions and configured portal'}));return 2
 if __name__=='__main__':sys.exit(main())

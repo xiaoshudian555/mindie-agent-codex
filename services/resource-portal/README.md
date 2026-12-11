@@ -7,8 +7,10 @@ or enforce isolation against direct SSH/kubectl users.
 
 ## Included
 
-- Invitation-only registration. An administrator supplies the responsible
-  person's name and reachable contact before creating a one-use invite.
+- Permanent/temporary owner whitelist with immediate revocation. New members
+  use an account-bound one-use invitation. Existing accounts migrate once.
+- Browser-confirmed Agent enrollment: bundled public trust, private credential
+  storage, rotating automatic renewal, no manual token or certificate setup.
 - Password hashing, Secure/HttpOnly browser sessions, same-origin write checks,
   expiring/revocable owner-bound Agent tokens, role checks and operation audit.
 - One whole-environment FIFO: queued → claiming → active → release_pending →
@@ -81,26 +83,50 @@ installation marker. Certificate renewal and external SSO are not automated.
 5. Owner finishes their authorized work and requests handoff. Administrator
    confirms; only then is the booking Lease released for the next request.
 
-In the account page, create an Agent token and save it in a private file. The
-Agent's owner/contact comes from that credential, with a label and session ID
-identifying the executor. Agent tokens cannot invoke admin powers even when
-issued by an administrator. Browser and Agent requests use the same backend.
+The recommended Agent workflow needs no environment variables. The fork bundles
+its selected smoke portal origin and PUBLIC certificate in
+`motor-resources/scripts/portal-default.json`. The client validates TLS; this
+trust applies only to the bundled origin and does not modify system trust.
 
 ```bash
-export MOTOR_QUEUE_URL=https://<master-IP>:18443
-export MOTOR_QUEUE_CA_FILE=<public-portal-certificate>
-export MOTOR_QUEUE_TOKEN_FILE=<private-agent-token-file>
-python3 <motor-resources-skill>/scripts/resource_queue.py status
+python3 <motor-resources-skill>/scripts/resource_queue.py status \
+  --session-id <actual-session>
+```
+
+On first use, exit 4 returns only a browser link/code and expiry. The owner logs
+into their own browser account, checks the code/Agent and confirms. Run again
+(or `connect --wait 45`) to complete private local enrollment. Tokens and renewal
+secrets never appear in stdout. The owner must be on an active whitelist.
+New members still register using an administrator-issued, account-bound invite;
+a whitelisted name alone cannot establish identity.
+
+One-hour access credentials renew automatically with rotating, one-use renewal
+secrets. Renewal lasts at most 30 days since last renewal and is capped by any
+temporary whitelist deadline. The client normalizes expiry against the trusted
+HTTPS server Date, avoiding premature renewals from local clock skew. Credentials
+live in a private per-origin user data directory, with POSIX directory/file modes
+0700/0600. The account page lists and revokes automatic connections; whitelist
+changes revoke all of that owner's existing grants. Re-enabling cannot revive
+old secrets. Password changes revoke all sessions and connections.
+
+```bash
 python3 <motor-resources-skill>/scripts/resource_queue.py submit \
   --purpose 'Motor smoke check' --minutes 60 --session-id <actual-session> \
   --idempotency-key <stable-operation-id>
 ```
 
-CLI also supports claim, end and cancel. It validates TLS, connects directly
-without an ambient HTTP proxy and never sends credentials as shell arguments.
-No automatic retry of writes: inspect state using the same request/idempotency
-identity after an uncertain reply. Tokens expire after 30 days or can be revoked
-in the page. Initial password and tokens are separate credentials.
+CLI also supports claim, end and cancel. These remain separate authorized
+actions; enrollment is not an instruction to submit or claim. No automatic retry
+of queue writes: reconcile the original operation before resubmitting. A lost
+renewal reply can require a fresh browser confirmation. Expired or revoked
+owners do not automatically release bookings or stop workloads.
+
+Legacy `MOTOR_QUEUE_URL`, `MOTOR_QUEUE_CA_FILE`, `MOTOR_QUEUE_TOKEN_FILE` overrides
+remain supported. Other origins require system-trusted HTTPS or an explicit CA.
+A changed bundled certificate fails closed; update trusted public material through
+the plugin distribution, never trust a network-downloaded replacement blindly.
+
+Chinese usage and whitelist administration: [one-confirmation onboarding](../../docs/resource-portal-onboarding.md).
 
 ## First-version boundaries
 
@@ -125,7 +151,7 @@ reconciliation; never clear a holder simply because it looks idle.
 
 ## Validation
 
-Tests live in `tests/test_resource_portal.py`: identity binding, invitation
+Tests live in `tests/test_resource_portal.py` and `tests/test_portal_onboarding.py`: identity binding, invitation
 single use, privilege separation, idempotency, FIFO, concurrent claims, uncertain
 write handling, admin-confirmed release, restart persistence, revocation, real
 HTTP response shape and same-origin enforcement.
@@ -133,12 +159,14 @@ HTTP response shape and same-origin enforcement.
 This revision's actual deployment also passed real HTTPS API registration/login,
 owner binding, actual bundled Agent CLI submission/cancellation, shared FIFO,
 Kubernetes Lease acquisition/release, service restart and restricted RBAC checks.
-Temporary validation credentials were used only on the server and revoked;
-initial password was not read or exported. Test requests were finished/cancelled,
+The initial password was not read or exported. The first deployment used
+server-local temporary credentials; onboarding acceptance uses a separate
+task-created test owner and isolated browser/client, then revokes all test access. Test requests were finished/cancelled,
 with audit/history retained. No business workload was created or deleted.
 
-Desktop/mobile login rendering, anonymous dashboard hiding, and failed-login UI
-were checked in a real browser. Authenticated dashboard browser interaction was
-not tested: initial password export was denied by automatic review, and the
-server had no installed browser. No browser was installed on the master. Real
-server-side authenticated API/CLI acceptance is separate from that browser limit.
+Browser acceptance covers desktop/mobile login and the authenticated account
+page, actual confirmation button, connection listing and revocation. Real CLI
+acceptance covers no manual token/CA setup, the same FIFO, automatic renewal,
+permanent whitelist, temporary expiry and disablement. No business workloads are
+created or deleted. Detailed target evidence and uncovered areas are recorded
+in the deployment maintenance note rather than inferred from unit tests.

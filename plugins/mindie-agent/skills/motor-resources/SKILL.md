@@ -9,6 +9,8 @@ Read and apply [shared unexpected-result handling](../motor-diagnose/references/
 Unexpected outcomes automatically continue to investigation unless the user
 explicitly opts out; preserve existing scope and required cleanup.
 
+For explicit queue/booking requests, go directly to [automatic portal connection](references/shared-queue.md). The bundled client defaults to the smoke portal and handles public certificate trust, first browser confirmation and later credential renewal. Do not ask the user to hand-copy tokens or certificates. Resource-only requests follow the inventory workflow below.
+
 Use existing MindIE Agent remote-dev to show which known machines/devices are
 candidates for a real deployment. Read [target and transport](../motor-deploy/references/target-and-transport.md)
 and [resource evidence](references/resource-evidence.md) before probing.
@@ -98,9 +100,7 @@ resource questions remain read-only. This is environment-level coordination;
 Kubernetes still owns scheduling and no physical-card reservation is implied.
 
 Read [portal client workflow](references/shared-queue.md). Browser and Agent use
-the same authenticated backend. A configured Agent token binds the human owner;
-never invent a contact, submit as root, use another person's token or bypass a
-missing credential. Every submission needs a purpose, duration, actual session
+the same authenticated backend. First-use browser confirmation binds the human owner and requires a valid permanent/temporary whitelist. Show the returned safe link/code to the user; resume only after their confirmation. Never approve on their behalf, invent a contact, submit as root, use another person's token or bypass missing/expired authorization. Every submission needs a purpose, duration, actual session
 identity and stable idempotency key. Claim only when it is your turn AND handoff
 has been explicitly confirmed. Booking does not authorize deploy/load/cleanup.
 
