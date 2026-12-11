@@ -1,6 +1,6 @@
 ---
 name: motor-resources
-description: "Read-only inventory of existing Motor/Ascend hosts, NPU process and memory occupancy, and Kubernetes NPU allocations. Use for 查空闲机器、哪些卡空着、资源盘点、部署前选环境. Does not reserve devices or deploy workloads."
+description: "Read-only inventory of existing Motor/Ascend hosts, NPU process and memory occupancy, and Kubernetes NPU allocations. Use for 查空闲机器、哪些卡空着、资源盘点、部署前选环境、环境排队、领取与交接. Explicit shared environment booking uses the configured portal; inventory alone never reserves devices or deploys workloads."
 ---
 
 # Motor resource inventory
@@ -89,3 +89,22 @@ After a verified reusable milestone, follow its selected-evidence write workflow
 and report local vs private-PR status separately. Knowledge failure does not
 prevent live evidence collection. Do not bulk-import transcripts or publish
 upstream as a side effect of this workflow.
+
+## Shared smoke-environment queue (only when requested)
+
+For explicit environment booking/排队/领取/交接, use bundled scripts/resource_queue.py
+against the configured shared portal, not an independent local queue. Pure
+resource questions remain read-only. This is environment-level coordination;
+Kubernetes still owns scheduling and no physical-card reservation is implied.
+
+Read [portal client workflow](references/shared-queue.md). Browser and Agent use
+the same authenticated backend. A configured Agent token binds the human owner;
+never invent a contact, submit as root, use another person's token or bypass a
+missing credential. Every submission needs a purpose, duration, actual session
+identity and stable idempotency key. Claim only when it is your turn AND handoff
+has been explicitly confirmed. Booking does not authorize deploy/load/cleanup.
+
+Ending use requests handoff; an administrator must confirm before the environment
+is released. Do not delete Pods or force-release resources to clear the queue.
+On timeout query the original request/state before retrying; never submit a new
+request with a new key just because a reply was lost.

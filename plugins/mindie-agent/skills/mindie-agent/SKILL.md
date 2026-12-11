@@ -41,7 +41,7 @@ failure notice or ask whether to diagnose. Preserve existing action/target scope
 
 | User goal | Skill |
 | --- | --- |
-| Environment candidates and NPU occupancy | [motor-resources](../motor-resources/SKILL.md) |
+| Environment candidates, NPU occupancy and explicit shared queue requests | [motor-resources](../motor-resources/SKILL.md) |
 | Deploy or lifecycle goal, including missing preparation | [motor-deploy](../motor-deploy/SKILL.md) |
 | Investigate a live or offline failure/anomaly | [motor-diagnose](../motor-diagnose/SKILL.md) |
 | Native config authoring | [motor-config-edit](../motor-config-edit/SKILL.md) |

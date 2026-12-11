@@ -106,3 +106,13 @@ a supported host. No host upgrade or hook trust modification was performed.
 
 Private targets, credentials and raw evidence are not bundled in this public
 fork. See the design guide for remaining real-world acceptance scenarios.
+
+## Shared cluster environment queue prototype
+
+An explicitly requested shared environment booking can use motor-resources's
+owner-bound client. The independent host application is documented in
+[resource-portal](../services/resource-portal/README.md). It uses one authenticated
+FIFO and a native Kubernetes Lease for environment-use registration; it does not
+assign physical cards or replace K8s scheduling. Both browser and Agent must bind
+a reachable human owner. Installation/registration is separate from ordinary
+read-only resource inventory, which never implies booking or deployment.
